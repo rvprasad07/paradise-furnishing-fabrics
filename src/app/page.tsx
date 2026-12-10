@@ -44,6 +44,14 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
   const [cartMap, setCartMap] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsDesktop(window.innerWidth >= 768);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress: heroScroll } = useScroll({
@@ -61,13 +69,17 @@ export default function HomePage() {
   const roomParallaxY = useTransform(roomScroll, [0, 1], ["-6%", "6%"]);
   const roomScale = useTransform(roomScroll, [0, 1], [1.06, 1.0]);
 
-  // Weighted zero-lag smooth scroll via Lenis (native touch momentum on mobile)
+  // Weighted zero-lag smooth scroll via Lenis on desktop only; native touch momentum on mobile
   useEffect(() => {
+    const isTouchOrSmall =
+      window.innerWidth < 768 ||
+      window.matchMedia("(pointer: coarse)").matches;
+    if (isTouchOrSmall) return;
+
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      syncTouch: false,
     });
 
     let rafId = 0;
@@ -175,14 +187,16 @@ export default function HomePage() {
           ref={heroRef}
           className="relative flex min-h-[92vh] items-end overflow-hidden pt-20 sm:min-h-[96vh]"
         >
-          {/* Full-Bleed Room Visual with GPU Parallax + Subtle Scale */}
+          {/* Full-Bleed Room Visual with GPU Parallax on Desktop */}
           <motion.div
-            style={{ y: heroParallaxY, scale: heroScale }}
+            style={isDesktop ? { y: heroParallaxY, scale: heroScale } : undefined}
             className="pointer-events-none absolute inset-0 -top-[6%] h-[112%] w-full will-change-transform"
           >
             <img
               src={HERO_IMAGE}
               alt="Sunlit living room with custom floor-to-ceiling curtains"
+              fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           </motion.div>
@@ -298,17 +312,18 @@ export default function HomePage() {
         <section className="border-b border-[#E6E1D8] bg-[#F8F6F2] py-16 sm:py-24">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-              {/* Left Sunlit Room Image with GPU Parallax */}
+              {/* Left Sunlit Room Image with GPU Parallax on Desktop */}
               <div
                 ref={roomRef}
                 className="relative overflow-hidden rounded-sm bg-[#E6E1D8] lg:col-span-7"
               >
                 <div className="aspect-[16/11] w-full overflow-hidden">
                   <motion.img
-                    style={{ y: roomParallaxY, scale: roomScale }}
+                    style={isDesktop ? { y: roomParallaxY, scale: roomScale } : undefined}
                     src={SHOP_THE_LOOK_IMAGE}
                     alt="Sunlit living room with blackout curtains, sofa fabric, and area carpet"
                     loading="lazy"
+                    decoding="async"
                     className="h-[112%] w-full object-cover will-change-transform"
                   />
                 </div>

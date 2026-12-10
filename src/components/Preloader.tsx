@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 export function Preloader() {
-  const [visible, setVisible] = useState(false);
+  // Start visible=true so the loading curtain & logo appear BEFORE the website is revealed
+  const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState<"ring" | "logo" | "exit">("ring");
 
   useEffect(() => {
     try {
       if (sessionStorage.getItem("paradise_preloader_seen") === "1") {
+        setVisible(false);
         return;
       }
       sessionStorage.setItem("paradise_preloader_seen", "1");
@@ -17,13 +19,17 @@ export function Preloader() {
       // Ignore sessionStorage restrictions
     }
 
-    setVisible(true);
+    document.body.style.overflow = "hidden";
 
-    const logoTimer = window.setTimeout(() => setPhase("logo"), 900);
-    const exitTimer = window.setTimeout(() => setPhase("exit"), 1500);
-    const hideTimer = window.setTimeout(() => setVisible(false), 2100);
+    const logoTimer = window.setTimeout(() => setPhase("logo"), 650);
+    const exitTimer = window.setTimeout(() => setPhase("exit"), 1350);
+    const hideTimer = window.setTimeout(() => {
+      document.body.style.overflow = "";
+      setVisible(false);
+    }, 1900);
 
     return () => {
+      document.body.style.overflow = "";
       window.clearTimeout(logoTimer);
       window.clearTimeout(exitTimer);
       window.clearTimeout(hideTimer);
@@ -42,23 +48,23 @@ export function Preloader() {
                 ? "translate3d(0, -100%, 0)"
                 : "translate3d(0, 0%, 0)",
           }}
-          transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F8F6F2] will-change-transform"
+          transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F8F6F2] px-6 text-center will-change-transform"
           aria-hidden="true"
         >
-          <div className="relative flex h-28 w-28 items-center justify-center">
-            {/* Rotating Muted Bronze Ring (0.0s - 0.9s) */}
+          <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+            {/* Rotating Muted Bronze Ring */}
             <motion.svg
               viewBox="0 0 100 100"
               className="absolute inset-0 h-full w-full will-change-transform"
               initial={{ opacity: 1, rotate: 0 }}
               animate={{
                 opacity: phase === "ring" ? 1 : 0,
-                rotate: 220,
+                rotate: 240,
               }}
               transition={{
-                rotate: { duration: 0.95, ease: [0.22, 1, 0.36, 1] },
-                opacity: { duration: 0.35, ease: "easeOut" },
+                rotate: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.3, ease: "easeOut" },
               }}
             >
               <circle
@@ -67,7 +73,7 @@ export function Preloader() {
                 r="44"
                 fill="none"
                 stroke="#E6E1D8"
-                strokeWidth="1.5"
+                strokeWidth="1.75"
               />
               <circle
                 cx="50"
@@ -75,21 +81,21 @@ export function Preloader() {
                 r="44"
                 fill="none"
                 stroke="#8C7A6B"
-                strokeWidth="1.5"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeDasharray="190 90"
               />
             </motion.svg>
 
-            {/* Logo Reveal (0.9s - 1.5s) */}
+            {/* Circular Logo Reveal */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0, scale: 0.88 }}
               animate={{
                 opacity: phase === "ring" ? 0 : 1,
-                scale: phase === "ring" ? 0.92 : 1,
+                scale: phase === "ring" ? 0.88 : 1,
               }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-[#E6E1D8] bg-[#F8F6F2] will-change-transform"
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-[#E6E1D8] bg-[#F8F6F2] shadow-sm will-change-transform sm:h-24 sm:w-24"
             >
               <img
                 src="/logo.png"
@@ -99,17 +105,22 @@ export function Preloader() {
             </motion.div>
           </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
             animate={{
-              opacity: phase === "logo" ? 0.75 : 0,
-              y: phase === "logo" ? 0 : 6,
+              opacity: phase === "ring" ? 0 : 1,
+              y: phase === "ring" ? 8 : 0,
             }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="mt-4 font-sans text-[11px] uppercase tracking-[0.28em] text-[#8C7A6B]"
+            className="mt-4"
           >
-            Vijayawada · Est. 1993
-          </motion.p>
+            <p className="font-serif text-lg font-medium text-[#141414] sm:text-xl">
+              Paradise Furnishing Fabrics
+            </p>
+            <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.26em] text-[#8C7A6B]">
+              Vijayawada · Est. 1993
+            </p>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
